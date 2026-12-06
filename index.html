@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HUMSS XIV Monitoring Sheet v3.0.2</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f1f4f9;color:#202b3c}
+header{background:#142b4a;color:white;padding:18px;text-align:center}
+header h1{font-size:22px}header p{margin-top:5px;color:#cbd5e1;font-size:13px}
+.cover{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:25px;background:linear-gradient(145deg,#10233e,#24527a);color:white}
+.logo{width:145px;height:145px;object-fit:contain;border-radius:50%;background:white;padding:8px;margin-bottom:25px}
+.cover h1{font-size:30px;margin-bottom:10px}.cover p{color:#dce8f5;margin-bottom:25px}
+button{border:0;border-radius:8px;padding:11px 15px;font-size:13px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6;cursor:not-allowed}.start-btn{background:#e9b949;color:#142b4a;padding:13px 22px}
+.main{display:none;max-width:1250px;margin:auto;padding:20px}.section-title{margin:22px 0 15px;color:#142b4a}
+.card{background:white;padding:20px;border-radius:12px;margin-bottom:20px;box-shadow:0 3px 12px rgba(0,0,0,.06)}
+label{display:block;font-weight:bold;font-size:14px;margin:15px 0 7px}
+input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:7px;font-size:15px;background:white}
+.save-btn{width:100%;margin-top:20px;background:#142b4a;color:white}.back-btn{background:#e2e8f0;color:#142b4a}
+.status{text-align:center;padding:10px;font-size:13px;color:#64748b}.count{background:#e8eef6;padding:15px;border-radius:8px;margin-bottom:15px;font-weight:bold}
+.table-wrap{overflow-x:auto;width:100%}table{border-collapse:collapse;width:100%;min-width:1250px;font-size:13px}
+th,td{border:1px solid #dce3ec;padding:10px;text-align:center}th{background:#142b4a;color:white;white-space:nowrap}
+tr:nth-child(even){background:#f5f7fa}.login-btn{background:#142b4a;color:white}.logout-btn{background:#64748b;color:white}
+.admin-status{background:#e8eef6;padding:12px;border-radius:8px;margin-bottom:12px;font-size:13px}
+.hint{color:#64748b;font-size:12px;margin-top:7px}
+footer{text-align:center;color:#64748b;font-size:12px;padding:25px;line-height:1.8;border-top:1px solid #dce3ec;margin-top:20px}
+footer strong{color:#142b4a;font-size:13px}.find-box{background:#f5f7fa;border:1px solid #dce3ec;padding:15px;border-radius:9px;margin-bottom:15px}
+.find-box h3{color:#142b4a;font-size:16px;margin-bottom:10px}.find-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.find-btn{background:#142b4a;color:white;flex:1}.clear-btn{background:#e2e8f0;color:#142b4a;flex:1}
+#searchInfo{font-size:12px;color:#64748b;margin-top:10px}
+.pending-badge{display:inline-block;background:#fff0c2;color:#805d00;padding:6px 10px;border-radius:20px;font-size:11px;font-weight:bold}
+.approved-badge{display:inline-block;background:#d8f5e4;color:#146c43;padding:6px 10px;border-radius:20px;font-size:11px;font-weight:bold}
+.approve-btn{background:#198754;color:white;padding:9px 12px;margin-bottom:5px}.delete-btn{background:#dc2626;color:white;padding:9px 12px}
+.stars{color:#d49b00;font-size:17px;white-space:nowrap}.points{font-weight:bold;color:#142b4a}.no-stars{color:#94a3b8;font-size:12px}
+.action-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}.print-btn{background:#24527a;color:white}
+.screenshot-btn{background:#e9b949;color:#142b4a}.weekly-total{background:#142b4a;color:white;padding:17px;border-radius:10px;margin-bottom:15px}
+.weekly-total h3{font-size:16px;margin-bottom:7px}.weekly-total strong{font-size:25px;color:#e9b949}
+.week-card{border:1px solid #dce3ec;border-radius:10px;padding:15px;margin-bottom:14px;background:#fff}
+.week-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;color:#142b4a}
+.week-heading h3{font-size:16px}.week-heading span{font-size:12px;color:#64748b}
+.week-days{display:grid;grid-template-columns:repeat(5,minmax(100px,1fr));gap:8px}
+.day-star-btn{background:#f1f4f9;color:#142b4a;border:1px solid #dce3ec;padding:12px 5px;min-height:75px}
+.day-star-btn:hover{background:#e8eef6}.day-star-btn .day-name{display:block;font-size:12px}
+.day-star-btn .day-stars{display:block;color:#d49b00;font-size:16px;margin:5px 0}
+.day-star-btn .day-points{display:block;font-size:11px;color:#64748b}.week-note{font-size:12px;color:#64748b;margin-top:8px}
+.modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.72);z-index:1000;overflow-y:auto;padding:18px}
+.modal-content{background:white;max-width:700px;width:100%;margin:35px auto;padding:22px;border-radius:12px;box-shadow:0 10px 35px rgba(0,0,0,.25)}
+.modal-header{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #dce3ec;padding-bottom:12px;margin-bottom:15px}
+.modal-header h2{color:#142b4a;font-size:19px}.close-btn{background:#e2e8f0;color:#142b4a}
+.receipt-paper{border:1px dashed #94a3b8;padding:20px;border-radius:8px;background:#fff}
+.receipt-paper h2{text-align:center;color:#142b4a;margin-bottom:5px}.receipt-subtitle{text-align:center;font-size:12px;color:#64748b;margin-bottom:18px}
+.receipt-line{border:0;border-top:1px dashed #94a3b8;margin:13px 0}
+.receipt-row{display:flex;justify-content:space-between;gap:15px;padding:7px 0;font-size:13px;border-bottom:1px solid #edf0f4}
+.receipt-row span:first-child{color:#64748b}.receipt-row strong{text-align:right;overflow-wrap:anywhere}
+.receipt-footer{text-align:center;font-size:11px;color:#64748b;line-height:1.7;margin-top:20px}.modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.modal-actions button{flex:1}.day-record{border:1px solid #dce3ec;border-radius:8px;padding:12px;margin:10px 0}
+.day-record h4{color:#142b4a;margin-bottom:7px}.day-record p{font-size:13px;margin:5px 0}.day-record .stars{margin-top:7px}
+.screenshot-intro{background:#e8eef6;padding:12px;border-radius:8px;font-size:12px;color:#475569;margin-bottom:15px}
+.screenshot-heading{text-align:center;margin-bottom:15px;color:#142b4a}.screenshot-heading h2{font-size:20px;margin-bottom:5px}
+.screenshot-heading p{font-size:11px;color:#64748b}.screenshot-record{border:1px solid #dce3ec;border-radius:10px;padding:14px;margin-bottom:12px;background:white;break-inside:avoid}
+.screenshot-record-top{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:9px;margin-bottom:10px}
+.screenshot-record-top h3{font-size:15px;color:#142b4a}.screenshot-record-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.screenshot-field{background:#f5f7fa;border-radius:7px;padding:9px;min-width:0}.screenshot-field small{display:block;color:#64748b;font-size:10px;margin-bottom:4px}
+.screenshot-field strong{display:block;color:#142b4a;font-size:12px;overflow-wrap:anywhere}
+.screenshot-stars{color:#b78100!important}.screenshot-footer{text-align:center;color:#64748b;font-size:10px;line-height:1.6;margin-top:18px;padding-top:12px;border-top:1px solid #e2e8f0}
+#recordsPrint,#weeklySummaryPrint{display:none}
+.summary-signatories{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:45px;margin-bottom:25px;text-align:center;page-break-inside:avoid}
+.summary-signatories strong{display:block;font-size:12px;margin-bottom:28px}
+.summary-signatories p{font-size:14px;font-weight:bold;color:#142b4a;text-decoration:underline}
+.summary-signatories small{display:block;font-size:11px;margin-top:5px}
+@media(max-width:650px){.cover h1{font-size:25px}.main{padding:12px}.card{padding:15px}
+.week-days{grid-template-columns:repeat(2,minmax(0,1fr))}.week-days button:last-child{grid-column:span 2}
+.modal-content{margin:10px auto;padding:15px}.screenshot-record{padding:11px}.screenshot-record-grid{gap:7px}
+.screenshot-field{padding:8px}.screenshot-field strong{font-size:11px}.screenshot-record-top h3{font-size:13px}.summary-signatories{gap:15px}}
+@media print{
+body.print-receipt *{visibility:hidden!important}body.print-receipt #receiptPrintArea,body.print-receipt #receiptPrintArea *{visibility:visible!important}
+body.print-receipt #receiptPrintArea{display:block!important;position:absolute;left:0;top:0;width:100%;padding:25px;border:0;background:white;color:black}
+body.print-receipt #receiptPrintArea .receipt-paper{border:0}body.print-receipt #receiptPrintArea .receipt-footer{color:#333}
+body.print-records *{visibility:hidden!important}body.print-records #recordsPrint,body.print-records #recordsPrint *{visibility:visible!important}
+body.print-records #recordsPrint{display:block!important;position:absolute;left:0;top:0;width:100%;padding:15px;background:white;color:black}
+body.print-records #recordsPrint h1{text-align:center;font-size:20px;margin-bottom:5px}
+body.print-records #recordsPrint .print-subtitle{text-align:center;font-size:11px;margin-bottom:15px}
+body.print-records #recordsPrint table{width:100%;min-width:0;border-collapse:collapse;font-size:9px}
+body.print-records #recordsPrint th,body.print-records #recordsPrint td{border:1px solid #777;padding:6px;color:black}
+body.print-records #recordsPrint th{background:#e8eef6!important;color:#142b4a!important}
+body.print-records #recordsPrint .print-footer{text-align:center;font-size:10px;margin-top:20px}
+body.print-screenshot *{visibility:hidden!important}body.print-screenshot #screenshotPrintArea,body.print-screenshot #screenshotPrintArea *{visibility:visible!important}
+body.print-screenshot #screenshotPrintArea{display:block!important;position:absolute;left:0;top:0;width:100%;padding:15px;background:white;color:black}
+body.print-screenshot #screenshotPrintArea .screenshot-record{break-inside:avoid}
+body.print-weekly-summary *{visibility:hidden!important}body.print-weekly-summary #weeklySummaryPrint,body.print-weekly-summary #weeklySummaryPrint *{visibility:visible!important}
+body.print-weekly-summary #weeklySummaryPrint{display:block!important;position:absolute;left:0;top:0;width:100%;padding:18px;background:white;color:#202b3c}
+body.print-weekly-summary #weeklySummaryPrint h1{text-align:center;color:#142b4a;font-size:21px;margin-bottom:5px}
+body.print-weekly-summary #weeklySummaryPrint .summary-subtitle{text-align:center;font-size:11px;margin-bottom:18px;color:#475569}
+body.print-weekly-summary #weeklySummaryPrint .summary-total{background:#e8eef6;padding:12px;text-align:center;margin-bottom:18px;border:1px solid #cbd5e1}
+body.print-weekly-summary #weeklySummaryPrint .summary-total strong{font-size:22px;color:#142b4a}
+body.print-weekly-summary #weeklySummaryPrint .summary-week{margin:14px 0;break-inside:avoid}
+body.print-weekly-summary #weeklySummaryPrint .summary-week h3{background:#e8eef6;color:#142b4a;padding:8px;font-size:13px}
+body.print-weekly-summary #weeklySummaryPrint table{width:100%;min-width:0;border-collapse:collapse;font-size:10px;margin-top:5px}
+body.print-weekly-summary #weeklySummaryPrint th,body.print-weekly-summary #weeklySummaryPrint td{border:1px solid #777;padding:7px;color:#111}
+body.print-weekly-summary #weeklySummaryPrint th{background:#e8eef6!important;color:#142b4a!important}
+body.print-weekly-summary #weeklySummaryPrint .summary-signatories{margin-top:45px}
+body.print-weekly-summary #weeklySummaryPrint .summary-copyright{text-align:center;font-size:9px;margin-top:25px;color:#444}
+@page{size:landscape;margin:10mm}
+}
+</style>
+</head>
+<body>
+<section class="cover" id="cover">
+<img src="logo.png" class="logo" alt="HUMSS XIV Logo" onerror="this.style.display='none'">
+<h1>HUMSS XIV</h1><h2>MONITORING SHEET</h2>
+<p>Official Classroom Cleaning and Monitoring Records</p>
+<button class="start-btn" onclick="openMonitoring()">GET STARTED</button>
+<p style="margin-top:35px;font-size:12px">VERSION 3.0.2</p>
+</section>
+<main class="main" id="main">
+<header style="margin:-20px -20px 20px"><h1>HUMSS XIV</h1><p>MONITORING SHEET | VERSION 3.0.2</p></header>
+<button class="back-btn" onclick="goHome()">← Back to Cover</button>
+<h2 class="section-title">Monitoring Form</h2>
+<div class="card"><form id="monitoringForm">
+<label for="cleaners">CLEANERS</label><select id="cleaners" required><option value="">Select Day</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option></select>
+<label for="date">DATE</label><input type="date" id="date" required>
+<label for="rags">NO. OF RAGS</label><input type="number" id="rags" min="0" step="1" required>
+<label for="floorwax">NO. OF FLOORWAX</label><input type="number" id="floorwax" min="0" step="1" required>
+<label for="sacks">NO. OF SACKS</label><input type="number" id="sacks" min="0" step="1" required>
+<label for="group">GROUP WHO COLLABORATE</label><select id="group" required><option value="">Select Day</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>None</option></select>
+<label for="destination">WHERE WAS THE PHOTO SENT?</label><select id="destination" required><option value="">Select Destination</option><option>PHOTO SENT IN CLEANERS GC</option><option>SENT IN MAIN GC (HUMSS XIV)</option><option>DIRECT SENT TO MA'AM GERALDYN</option></select>
+<p class="hint">Select where the photo documentation was submitted.</p>
+<button type="submit" class="save-btn" id="saveBtn">SAVE MONITORING RECORD</button>
+</form><div class="status" id="formStatus">Connecting to Firebase...</div></div>
+
+<h2 class="section-title">Administrator Access</h2>
+<div class="card">
+<div class="admin-status" id="adminStatus">You are viewing as a regular user.</div>
+<form id="loginForm"><label for="adminEmail">ADMIN EMAIL</label><input type="email" id="adminEmail" value="jemzzclavz@gmail.com" required>
+<label for="adminPassword">ADMIN PASSWORD</label><input type="password" id="adminPassword" placeholder="Enter admin password" required>
+<button type="submit" class="login-btn" id="loginBtn" style="width:100%;margin-top:15px">ADMIN LOGIN</button></form>
+<button id="logoutBtn" class="logout-btn" style="display:none;margin-top:12px;width:100%">LOG OUT ADMIN</button>
+<div class="status" id="loginStatus"></div></div>
+
+<h2 class="section-title">Weekly Stars Counter</h2>
+<div class="card">
+<div class="weekly-total"><h3>ALL APPROVED STARS</h3><strong id="allStarsTotal">0 ⭐</strong><p style="font-size:12px;margin-top:5px;color:#dce8f5">Total approved points from all recorded weeks</p></div>
+<div class="action-toolbar"><button type="button" class="print-btn" id="printWeeklySummaryBtn">PRINT / SAVE WEEKLY SUMMARY AS PDF</button></div>
+<div id="weeklyStarsContainer"><p class="status">Loading weekly stars...</p></div>
+<p class="week-note">Only approved records are counted. Click a weekday to view its approved records.</p>
+</div>
+
+<h2 class="section-title">Monitoring Records</h2><div class="count" id="totalRecords">Total Records: 0</div>
+<div class="card">
+<div class="action-toolbar"><button type="button" class="print-btn" id="printRecordsBtn">PRINT / SAVE RECORDS AS PDF</button><button type="button" class="screenshot-btn" id="screenshotRecordsBtn">VIEW SCREENSHOT-READY RECORDS</button></div>
+<p class="hint" style="margin-bottom:15px">Use the screenshot-ready option to view clean record cards that are easier to capture on your phone.</p>
+<div class="find-box"><h3>FIND RECORD BY DATE</h3><label for="searchDate">SELECT DATE</label><input type="date" id="searchDate">
+<div class="find-actions"><button type="button" class="find-btn" id="findBtn">FIND RECORD</button><button type="button" class="clear-btn" id="clearBtn">CLEAR SEARCH</button></div><p id="searchInfo">Showing all monitoring records.</p></div>
+<div class="table-wrap"><table><thead><tr><th>Cleaners</th><th>Date</th><th>No. Rags</th><th>No. Floorwax</th><th>No. Sacks</th><th>Group Who Collaborate</th><th>Destination</th><th>Status</th><th>Stars / Points</th><th>Action</th></tr></thead><tbody id="recordsTable"><tr><td colspan="10">Loading records...</td></tr></tbody></table></div>
+</div>
+<footer><strong>HUMSS XIV MONITORING SYSTEM</strong><p>THIS WEBSITE IS ONLY FOR HUMSS XIV S.Y. 2026–2027</p><p>© DECEMBER 2026 HUMSS XIV. ALL RIGHTS RESERVED.</p></footer>
+</main>
+
+<div class="modal" id="receiptModal"><div class="modal-content"><div class="modal-header"><h2>Submission Successful!</h2><button class="close-btn" onclick="closeReceipt()">CLOSE</button></div>
+<div id="receiptPrintArea"><div class="receipt-paper" id="receiptContent"></div></div>
+<div class="modal-actions"><button class="print-btn" onclick="printReceipt()">PRINT / SAVE RECEIPT</button><button class="close-btn" onclick="closeReceipt()">DONE</button></div></div></div>
+<div class="modal" id="dayModal"><div class="modal-content"><div class="modal-header"><h2 id="dayModalTitle">Weekly Stars</h2><button class="close-btn" onclick="closeDayModal()">CLOSE</button></div><div id="dayModalContent"></div></div></div>
+<div class="modal" id="screenshotModal"><div class="modal-content" style="max-width:850px"><div class="modal-header"><h2>Screenshot-Ready Records</h2><button class="close-btn" onclick="closeScreenshot()">CLOSE</button></div>
+<div class="screenshot-intro">This view is formatted for easy screenshots. On mobile, you can scroll and capture the records you need. The current date search filter will also apply here.</div>
+<div id="screenshotPrintArea"><div id="screenshotContent"></div></div>
+<div class="modal-actions"><button class="print-btn" onclick="printScreenshotRecords()">PRINT / SAVE THIS VIEW</button><button class="close-btn" onclick="closeScreenshot()">CLOSE</button></div></div></div>
+<div id="recordsPrint"></div><div id="weeklySummaryPrint"></div>
+
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import{getFirestore,collection,doc,setDoc,updateDoc,deleteDoc,onSnapshot,Timestamp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import{getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,signInAnonymously}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+const firebaseConfig={apiKey:"AIzaSyB27Wuo-4a-pErsDohk3X-QS1ls88eqmxA",authDomain:"humss-xiv-monitoring-sheets.firebaseapp.com",projectId:"humss-xiv-monitoring-sheets",storageBucket:"humss-xiv-monitoring-sheets.firebasestorage.app",messagingSenderId:"729057156698",appId:"1:729057156698:web:306136833723ea49bd0263",measurementId:"G-2PF01356NW"};
+const ADMIN_UID="2k9Zto8NZeQUWkDE9VeVfpNsw5F3";
+const app=initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app),monitoringCollection=collection(db,"monitoring");
+let isAdmin=false,lastRecords=[],activeSearchDate="",firestoreStarted=false;
+const form=document.getElementById("monitoringForm"),saveBtn=document.getElementById("saveBtn"),formStatus=document.getElementById("formStatus"),recordsTable=document.getElementById("recordsTable"),totalRecords=document.getElementById("totalRecords");
+window.openMonitoring=()=>{document.getElementById("cover").style.display="none";document.getElementById("main").style.display="block"};
+window.goHome=()=>{document.getElementById("main").style.display="none";document.getElementById("cover").style.display="flex"};
+function setToday(){const n=new Date();document.getElementById("date").value=new Date(n.getTime()-n.getTimezoneOffset()*60000).toISOString().slice(0,10)}setToday();
+function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
+function getRecordDate(r){if(r.date?.toDate){const d=r.date.toDate();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}if(typeof r.date==="string")return r.date.slice(0,10);if(r.date?.seconds){const d=new Date(r.date.seconds*1000);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}return""}
+function getRecordStatus(r){return r.status==="approved"?"approved":"pending"}
+function calculatePoints(r){return(Number(r.no_floorwax||0)>=1?1:0)+(Number(r.no_rags||0)>=1?1:0)+(Number(r.no_sacks||0)>=1?1:0)}
+function getPoints(r){return Math.max(0,Math.min(3,Number(r.points??calculatePoints(r))))}
+function getVisibleRecords(){return activeSearchDate?lastRecords.filter(r=>getRecordDate(r)===activeSearchDate):lastRecords}
+function formatDate(s){if(!s)return"—";return new Date(s+"T12:00:00").toLocaleDateString("en-PH",{year:"numeric",month:"short",day:"numeric"})}
+
+const loginForm=document.getElementById("loginForm"),loginStatus=document.getElementById("loginStatus"),adminStatus=document.getElementById("adminStatus"),loginBtn=document.getElementById("loginBtn"),logoutBtn=document.getElementById("logoutBtn");
+loginForm.addEventListener("submit",async e=>{e.preventDefault();loginBtn.disabled=true;loginStatus.textContent="Checking administrator account...";try{const result=await signInWithEmailAndPassword(auth,document.getElementById("adminEmail").value.trim(),document.getElementById("adminPassword").value);if(result.user.uid!==ADMIN_UID){await signOut(auth);loginStatus.textContent="This account is not authorized."}else loginStatus.textContent="Administrator login successful!"}catch(error){console.error(error);loginStatus.textContent="Login failed. Check your email and password. ("+error.code+")"}finally{loginBtn.disabled=false;document.getElementById("adminPassword").value=""}});
+logoutBtn.addEventListener("click",async()=>{try{await signOut(auth);loginStatus.textContent="Admin logged out."}catch(e){loginStatus.textContent="Unable to log out."}});
+onAuthStateChanged(auth,async user=>{if(!user){try{await signInAnonymously(auth)}catch(e){console.error(e);formStatus.textContent="Anonymous login failed: "+e.code}return}
+isAdmin=user.uid===ADMIN_UID;adminStatus.textContent=isAdmin?"Administrator logged in: "+(user.email||"Admin"):"You are viewing as a regular user.";
+loginForm.style.display=isAdmin?"none":"block";logoutBtn.style.display=isAdmin?"block":"none";
+if(!firestoreStarted){firestoreStarted=true;startFirestoreListener()}renderRecords(getVisibleRecords())});
+
+form.addEventListener("submit",async e=>{e.preventDefault();const cleaners=document.getElementById("cleaners").value,date=document.getElementById("date").value,rags=Number(document.getElementById("rags").value),floorwax=Number(document.getElementById("floorwax").value),sacks=Number(document.getElementById("sacks").value),group=document.getElementById("group").value,destination=document.getElementById("destination").value;
+if(!date){formStatus.textContent="Please select a date.";return}if(![rags,floorwax,sacks].every(n=>Number.isSafeInteger(n)&&n>=0)){formStatus.textContent="Enter valid whole numbers.";return}
+if(!auth.currentUser){formStatus.textContent="Authentication is not ready. Refresh and try again.";return}
+saveBtn.disabled=true;saveBtn.textContent="SAVING RECORD...";formStatus.textContent="Saving monitoring record to Firebase...";
+const recordRef=doc(monitoringCollection),record={cleaners,date:Timestamp.fromDate(new Date(date+"T12:00:00")),no_rags:rags,no_floorwax:floorwax,no_sacks:sacks,group_who_collaborate:group,destination,status:"pending",points:0,createdAt:Timestamp.now()};
+try{await setDoc(recordRef,record);formStatus.textContent="Record successfully submitted! Status: PENDING.";form.reset();setToday();showReceipt({...record,id:recordRef.id,dateText:date})}
+catch(error){console.error("Save error:",error);formStatus.textContent="Unable to save record. Check your Firebase Firestore Rules.";alert("Submission failed: "+error.message)}
+finally{saveBtn.disabled=false;saveBtn.textContent="SAVE MONITORING RECORD"}});
+
+function showReceipt(r){document.getElementById("receiptContent").innerHTML=`<h2>HUMSS XIV</h2><p class="receipt-subtitle">MONITORING SHEET - SUBMISSION RECEIPT</p><hr class="receipt-line">
+<div class="receipt-row"><span>Record ID</span><strong>${escapeHTML(r.id)}</strong></div><div class="receipt-row"><span>Date</span><strong>${escapeHTML(formatDate(r.dateText))}</strong></div><div class="receipt-row"><span>Cleaners</span><strong>${escapeHTML(r.cleaners)}</strong></div><hr class="receipt-line">
+<div class="receipt-row"><span>No. of Rags</span><strong>${r.no_rags}</strong></div><div class="receipt-row"><span>No. of Floorwax</span><strong>${r.no_floorwax}</strong></div><div class="receipt-row"><span>No. of Sacks</span><strong>${r.no_sacks}</strong></div><hr class="receipt-line">
+<div class="receipt-row"><span>Group Who Collaborate</span><strong>${escapeHTML(r.group_who_collaborate)}</strong></div><div class="receipt-row"><span>Photo Destination</span><strong>${escapeHTML(r.destination)}</strong></div><div class="receipt-row"><span>Submission Status</span><strong style="color:#805d00">PENDING</strong></div><div class="receipt-row"><span>Stars / Points</span><strong>Waiting for admin approval</strong></div>
+<div class="receipt-footer"><hr class="receipt-line"><p>Thank you for submitting your monitoring record.</p><p>HUMSS XIV S.Y. 2026–2027</p><p>© DECEMBER 2026 HUMSS XIV</p><p>THIS WEBSITE IS ONLY FOR HUMSS XIV.</p></div>`;document.getElementById("receiptModal").style.display="block"}
+window.closeReceipt=()=>document.getElementById("receiptModal").style.display="none";
+function printMode(mode){document.body.classList.remove("print-receipt","print-records","print-screenshot","print-weekly-summary");document.body.classList.add(mode);const clean=()=>{document.body.classList.remove(mode);window.removeEventListener("afterprint",clean)};window.addEventListener("afterprint",clean);window.print();setTimeout(clean,1800)}
+window.printReceipt=()=>printMode("print-receipt");
+
+document.getElementById("printRecordsBtn").addEventListener("click",()=>{const records=getVisibleRecords();if(!records.length){alert("There are no records to print.");return}let rows="";records.forEach(r=>{const s=getRecordStatus(r),p=s==="approved"?getPoints(r):null;rows+=`<tr><td>${escapeHTML(r.cleaners)}</td><td>${escapeHTML(formatDate(getRecordDate(r)))}</td><td>${Number(r.no_rags||0)}</td><td>${Number(r.no_floorwax||0)}</td><td>${Number(r.no_sacks||0)}</td><td>${escapeHTML(r.group_who_collaborate)}</td><td>${escapeHTML(r.destination)}</td><td>${s.toUpperCase()}</td><td>${s==="approved"?"⭐".repeat(p)+" ("+p+" points)":"Pending approval"}</td></tr>`});
+document.getElementById("recordsPrint").innerHTML=`<h1>HUMSS XIV MONITORING SHEET</h1><p class="print-subtitle">${activeSearchDate?"RECORDS FOR "+escapeHTML(formatDate(activeSearchDate)):"COMPLETE MONITORING RECORDS"}</p><table><thead><tr><th>Cleaners</th><th>Date</th><th>Rags</th><th>Floorwax</th><th>Sacks</th><th>Group Who Collaborate</th><th>Destination</th><th>Status</th><th>Stars / Points</th></tr></thead><tbody>${rows}</tbody></table><div class="print-footer"><p>HUMSS XIV S.Y. 2026–2027</p><p>© DECEMBER 2026 HUMSS XIV. ALL RIGHTS RESERVED.</p></div>`;printMode("print-records")});
+
+document.getElementById("screenshotRecordsBtn").addEventListener("click",()=>{renderScreenshotRecords();document.getElementById("screenshotModal").style.display="block"});
+function renderScreenshotRecords(){const records=getVisibleRecords(),content=document.getElementById("screenshotContent");if(!records.length){content.innerHTML='<p class="status">No monitoring records found.</p>';return}
+let html=`<div class="screenshot-heading"><h2>HUMSS XIV MONITORING SHEET</h2><p>${activeSearchDate?"RECORDS FOR "+escapeHTML(formatDate(activeSearchDate)):"MONITORING RECORDS"}</p><p>S.Y. 2026–2027</p></div>`;
+records.forEach((r,i)=>{const s=getRecordStatus(r),p=s==="approved"?getPoints(r):null,stars=s==="approved"?(p>0?"⭐".repeat(p):"0")+" ("+p+" points)":"Waiting for approval";
+html+=`<div class="screenshot-record"><div class="screenshot-record-top"><h3>RECORD #${i+1}</h3>${s==="approved"?'<span class="approved-badge">APPROVED</span>':'<span class="pending-badge">PENDING</span>'}</div><div class="screenshot-record-grid">
+<div class="screenshot-field"><small>DATE</small><strong>${escapeHTML(formatDate(getRecordDate(r)))}</strong></div><div class="screenshot-field"><small>CLEANERS</small><strong>${escapeHTML(r.cleaners||"—")}</strong></div>
+<div class="screenshot-field"><small>NO. OF RAGS</small><strong>${Number(r.no_rags||0)}</strong></div><div class="screenshot-field"><small>NO. OF FLOORWAX</small><strong>${Number(r.no_floorwax||0)}</strong></div>
+<div class="screenshot-field"><small>NO. OF SACKS</small><strong>${Number(r.no_sacks||0)}</strong></div><div class="screenshot-field"><small>GROUP WHO COLLABORATE</small><strong>${escapeHTML(r.group_who_collaborate||"—")}</strong></div>
+<div class="screenshot-field"><small>PHOTO DESTINATION</small><strong>${escapeHTML(r.destination||"—")}</strong></div><div class="screenshot-field"><small>STARS / POINTS</small><strong class="screenshot-stars">${escapeHTML(stars)}</strong></div></div></div>`});
+content.innerHTML=html+`<div class="screenshot-footer"><strong>HUMSS XIV MONITORING SYSTEM</strong><br>THIS WEBSITE IS ONLY FOR HUMSS XIV S.Y. 2026–2027<br>© DECEMBER 2026 HUMSS XIV. ALL RIGHTS RESERVED.</div>`}
+window.closeScreenshot=()=>document.getElementById("screenshotModal").style.display="none";
+window.printScreenshotRecords=()=>{if(!getVisibleRecords().length){alert("There are no records to print.");return}renderScreenshotRecords();printMode("print-screenshot")};
+
+document.getElementById("findBtn").addEventListener("click",()=>{const d=document.getElementById("searchDate").value;if(!d){alert("Please select a date first.");return}activeSearchDate=d;const f=getVisibleRecords();document.getElementById("searchInfo").textContent="Search results for "+d+": "+f.length+" record(s) found.";renderRecords(f)});
+document.getElementById("clearBtn").addEventListener("click",()=>{activeSearchDate="";document.getElementById("searchDate").value="";document.getElementById("searchInfo").textContent="Showing all monitoring records.";renderRecords(lastRecords)});
+
+async function approveRecord(r){if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID){alert("Administrator access required.");return}if(getRecordStatus(r)==="approved"){alert("This record is already approved.");return}
+const points=calculatePoints(r);if(!confirm("Approve this monitoring record?\n\nFloorwax: "+(Number(r.no_floorwax||0)>=1?"1 star":"0 stars")+"\nRags: "+(Number(r.no_rags||0)>=1?"1 star":"0 stars")+"\nSacks: "+(Number(r.no_sacks||0)>=1?"1 star":"0 stars")+"\n\nTOTAL: "+points+" STAR(S)"))return;
+try{await updateDoc(doc(db,"monitoring",r.id),{status:"approved",points,approvedAt:Timestamp.now()});alert("Record approved! Total stars awarded: "+points)}catch(e){console.error(e);alert("Unable to approve record: "+e.message)}}
+async function deleteRecord(r){if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID){alert("Administrator access required.");return}if(!confirm("Are you sure you want to delete this monitoring record?"))return;try{await deleteDoc(doc(db,"monitoring",r.id));alert("Monitoring record deleted successfully.")}catch(e){console.error(e);alert("Unable to delete. Check your admin access and Firebase Rules.")}}
+
+function renderRecords(records){recordsTable.innerHTML="";totalRecords.textContent=activeSearchDate?"Records Found: "+records.length:"Total Records: "+records.length;if(!records.length){recordsTable.innerHTML='<tr><td colspan="10">No monitoring records found.</td></tr>';return}
+records.forEach(r=>{const row=document.createElement("tr"),values=[r.cleaners||"—",formatDate(getRecordDate(r)),r.no_rags??0,r.no_floorwax??0,r.no_sacks??0,r.group_who_collaborate||"—",r.destination||"—"];values.forEach(v=>{const td=document.createElement("td");td.textContent=String(v);row.appendChild(td)});
+const status=getRecordStatus(r),sc=document.createElement("td"),badge=document.createElement("span");badge.className=status==="approved"?"approved-badge":"pending-badge";badge.textContent=status.toUpperCase();sc.appendChild(badge);row.appendChild(sc);
+const pc=document.createElement("td");if(status==="approved"){const p=getPoints(r),stars=document.createElement("div"),pt=document.createElement("div");stars.className="stars";stars.textContent=p>0?"⭐".repeat(p):"0";pt.className="points";pt.textContent=p+" Point(s)";pc.append(stars,pt)}else pc.innerHTML='<span class="no-stars">Waiting for approval</span>';row.appendChild(pc);
+const ac=document.createElement("td");if(isAdmin){if(status==="pending"){const a=document.createElement("button");a.className="approve-btn";a.textContent="APPROVE";a.addEventListener("click",()=>approveRecord(r));ac.append(a,document.createElement("br"))}const d=document.createElement("button");d.className="delete-btn";d.textContent="DELETE RECORD";d.addEventListener("click",()=>deleteRecord(r));ac.appendChild(d)}else ac.textContent="Admin only";row.appendChild(ac);recordsTable.appendChild(row)})}
+
+function getWeekInfo(r){const text=getRecordDate(r);if(!text)return null;const date=new Date(text+"T12:00:00");if(Number.isNaN(date.getTime()))return null;const year=date.getFullYear(),month=date.getMonth(),day=date.getDate(),first=new Date(year,month,1),offset=(first.getDay()+6)%7,weekNumber=Math.floor((day-1+offset)/7)+1;return{key:year+"-"+String(month+1).padStart(2,"0")+"-W"+weekNumber,year,month,weekNumber,monthName:date.toLocaleDateString("en-PH",{month:"long",year:"numeric"})}}
+const DAY_NAMES=["Monday","Tuesday","Wednesday","Thursday","Friday"];
+function buildApprovedWeeks(){const weeks={};lastRecords.filter(r=>getRecordStatus(r)==="approved").forEach(r=>{const info=getWeekInfo(r);if(!info)return;if(!weeks[info.key])weeks[info.key]={...info,days:{Monday:[],Tuesday:[],Wednesday:[],Thursday:[],Friday:[]}};if(weeks[info.key].days[r.cleaners])weeks[info.key].days[r.cleaners].push(r)});return Object.values(weeks).sort((a,b)=>a.key.localeCompare(b.key))}
+function renderWeeklyStars(){const approved=lastRecords.filter(r=>getRecordStatus(r)==="approved"),total=approved.reduce((s,r)=>s+getPoints(r),0);document.getElementById("allStarsTotal").textContent=total+" ⭐";const container=document.getElementById("weeklyStarsContainer");container.innerHTML="";const weeks=buildApprovedWeeks();if(!weeks.length){container.innerHTML='<p class="status">No approved stars yet. Stars will appear here after admin approval.</p>';return}
+weeks.forEach(week=>{const total=DAY_NAMES.reduce((s,d)=>s+week.days[d].reduce((a,r)=>a+getPoints(r),0),0),card=document.createElement("div");card.className="week-card";const heading=document.createElement("div");heading.className="week-heading";heading.innerHTML=`<h3>WEEK ${week.weekNumber}</h3><span>${escapeHTML(week.monthName)} | ${total} STAR POINT(S)</span>`;card.appendChild(heading);const days=document.createElement("div");days.className="week-days";
+DAY_NAMES.forEach(day=>{const recs=week.days[day],points=recs.reduce((s,r)=>s+getPoints(r),0),b=document.createElement("button");b.type="button";b.className="day-star-btn";b.innerHTML=`<span class="day-name">${day.toUpperCase()}</span><span class="day-stars">${points>0?"⭐".repeat(Math.min(points,10)):"—"}</span><span class="day-points">${points} point(s) | ${recs.length} record(s)</span>`;b.addEventListener("click",()=>openDayDetails(week,day));days.appendChild(b)});card.appendChild(days);container.appendChild(card)})}
+
+function openDayDetails(week,day){const records=week.days[day]||[],points=records.reduce((s,r)=>s+getPoints(r),0);document.getElementById("dayModalTitle").textContent=day+" - WEEK "+week.weekNumber;const content=document.getElementById("dayModalContent");content.innerHTML=`<p style="margin-bottom:12px;color:#64748b;font-size:13px">${escapeHTML(week.monthName)} | ${points} total star point(s)</p>`;
+if(!records.length)content.innerHTML+='<p class="status">No approved records for this day yet.</p>';else records.forEach(r=>{const item=document.createElement("div");item.className="day-record";const p=getPoints(r);item.innerHTML=`<h4>${escapeHTML(r.cleaners)} - ${escapeHTML(formatDate(getRecordDate(r)))}</h4><p>Rags: ${Number(r.no_rags||0)}</p><p>Floorwax: ${Number(r.no_floorwax||0)}</p><p>Sacks: ${Number(r.no_sacks||0)}</p><p>Group: ${escapeHTML(r.group_who_collaborate||"—")}</p><div class="stars">${p>0?"⭐".repeat(p):"0"} (${p} points)</div>`;content.appendChild(item)});document.getElementById("dayModal").style.display="block"}
+window.closeDayModal=()=>document.getElementById("dayModal").style.display="none";
+
+/* PRINTABLE WEEKLY STARS SUMMARY */
+document.getElementById("printWeeklySummaryBtn").addEventListener("click",printWeeklySummary);
+function printWeeklySummary(){const weeks=buildApprovedWeeks(),approved=lastRecords.filter(r=>getRecordStatus(r)==="approved"),grandTotal=approved.reduce((s,r)=>s+getPoints(r),0),area=document.getElementById("weeklySummaryPrint");
+if(!approved.length){alert("There are no approved stars to include in the summary yet.");return}
+let html=`<h1>HUMSS XIV</h1><p class="summary-subtitle">WEEKLY STARS SUMMARY | S.Y. 2026–2027</p><div class="summary-total"><div>TOTAL APPROVED STARS</div><strong>${grandTotal} ⭐</strong><div>${approved.length} approved record(s)</div></div>`;
+weeks.forEach(w=>{const weekTotal=DAY_NAMES.reduce((s,d)=>s+w.days[d].reduce((a,r)=>a+getPoints(r),0),0);html+=`<div class="summary-week"><h3>${escapeHTML(w.monthName.toUpperCase())} — WEEK ${w.weekNumber} | ${weekTotal} STAR POINT(S)</h3><table><thead><tr><th>WEEKDAY</th><th>APPROVED RECORDS</th><th>STAR POINTS</th></tr></thead><tbody>`;
+DAY_NAMES.forEach(day=>{const recs=w.days[day],points=recs.reduce((s,r)=>s+getPoints(r),0);html+=`<tr><td>${day}</td><td>${recs.length}</td><td>${points} ${points===1?"point":"points"} ${points?"⭐".repeat(Math.min(points,10)):"—"}</td></tr>`});
+html+=`<tr><th>WEEK TOTAL</th><th>${DAY_NAMES.reduce((s,d)=>s+w.days[d].length,0)}</th><th>${weekTotal} points</th></tr></tbody></table></div>`});
+html+=`<div class="summary-signatories"><div><strong>PREPARED BY:</strong><p>JAMES CLAVERIA</p><small>HUMSS XIV VICE PRESIDENT</small></div><div><strong>NOTED BY:</strong><p>GERALDYN DOMINGO</p><small>HUMSS XIV CLASS ADVISER</small></div></div><div class="summary-copyright"><strong>HUMSS XIV MONITORING SYSTEM</strong><p>THIS WEBSITE IS ONLY FOR HUMSS XIV S.Y. 2026–2027</p><p>© DECEMBER 2026 HUMSS XIV. ALL RIGHTS RESERVED.</p></div>`;
+area.innerHTML=html;printMode("print-weekly-summary")}
+
+function startFirestoreListener(){onSnapshot(monitoringCollection,snapshot=>{lastRecords=snapshot.docs.map(d=>({id:d.id,...d.data()}));lastRecords.sort((a,b)=>getRecordDate(b).localeCompare(getRecordDate(a)));renderRecords(getVisibleRecords());renderWeeklyStars();if(activeSearchDate)document.getElementById("searchInfo").textContent="Search results for "+activeSearchDate+": "+getVisibleRecords().length+" record(s) found.";formStatus.textContent="Firebase connected. Records are synchronized."},error=>{console.error("Firestore error:",error);recordsTable.innerHTML='<tr><td colspan="10">Unable to load records. Check Firestore Rules.</td></tr>';formStatus.textContent="Database connection error: "+error.code})}
+["receiptModal","dayModal","screenshotModal"].forEach(id=>document.getElementById(id).addEventListener("click",e=>{if(e.target.id===id){if(id==="receiptModal")closeReceipt();if(id==="dayModal")closeDayModal();if(id==="screenshotModal")closeScreenshot()}}));
+</script>
+</body>
+</html>
